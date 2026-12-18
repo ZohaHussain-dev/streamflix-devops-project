@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: netflix-config
+data:
+  DB_HOST: "db"
+  DB_PORT: "5432"
+  DB_NAME: "netflixdb"
+  DB_USER: "netflix_user"

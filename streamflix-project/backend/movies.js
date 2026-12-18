@@ -1,0 +1,27 @@
+// Sample catalogue (title, genre, year, rating, minutes, description)
+module.exports = [
+  ['The Dark Knight', 'Action', 2008, 9.0, 152, 'A masked vigilante faces a chaotic criminal mastermind who pushes a city to its limits.'],
+  ['Mad Max: Fury Road', 'Action', 2015, 8.1, 120, 'A desperate escape across a desert wasteland turns into a non-stop chase.'],
+  ['John Wick', 'Action', 2014, 7.4, 101, 'A retired hitman is pulled back into the underworld he left behind.'],
+  ['Gladiator', 'Action', 2000, 8.5, 155, 'A betrayed general becomes a gladiator and seeks justice in the arena.'],
+  ['Inception', 'Sci-Fi', 2010, 8.8, 148, 'A thief who steals secrets from dreams is given a nearly impossible task.'],
+  ['Interstellar', 'Sci-Fi', 2014, 8.7, 169, 'Explorers travel through a wormhole in a mission to save humanity.'],
+  ['The Matrix', 'Sci-Fi', 1999, 8.7, 136, 'A hacker discovers that everyday reality is not what it seems.'],
+  ['Blade Runner 2049', 'Sci-Fi', 2017, 8.0, 164, 'A young officer uncovers a secret that could change society forever.'],
+  ['The Shawshank Redemption', 'Drama', 1994, 9.3, 142, 'Two prisoners build an unlikely friendship and find hope over many years.'],
+  ['Forrest Gump', 'Drama', 1994, 8.8, 142, 'A kind-hearted man unknowingly witnesses and shapes decades of history.'],
+  ['Fight Club', 'Drama', 1999, 8.8, 139, 'An office worker and a soap maker start an underground club with big consequences.'],
+  ['Parasite', 'Drama', 2019, 8.5, 132, 'A poor family schemes its way into the lives of a wealthy household.'],
+  ['The Grand Budapest Hotel', 'Comedy', 2014, 8.1, 99, 'A legendary concierge and his lobby boy get tangled in a stolen-painting caper.'],
+  ['Superbad', 'Comedy', 2007, 7.6, 113, 'Two friends try to make the most of their last days of high school.'],
+  ['Home Alone', 'Comedy', 1990, 7.7, 103, 'A boy left behind at Christmas defends his house from two burglars.'],
+  ['The Hangover', 'Comedy', 2009, 7.7, 100, 'Three friends wake up after a wild bachelor party and cannot find the groom.'],
+  ['Spirited Away', 'Animation', 2001, 8.6, 125, 'A girl enters a world of spirits and must work to free her parents.'],
+  ['Toy Story', 'Animation', 1995, 8.3, 81, 'A cowboy doll is shaken when a new space toy joins the playroom.'],
+  ['The Lion King', 'Animation', 1994, 8.5, 88, 'A young lion prince flees his kingdom and must return to claim his place.'],
+  ['Coco', 'Animation', 2017, 8.4, 105, 'A boy who dreams of music travels to the Land of the Dead.'],
+  ['Se7en', 'Thriller', 1995, 8.6, 127, 'Two detectives hunt a killer who uses the seven deadly sins as a guide.'],
+  ['The Silence of the Lambs', 'Thriller', 1991, 8.6, 118, 'A young trainee seeks help from an imprisoned genius to catch another killer.'],
+  ['Gone Girl', 'Thriller', 2014, 8.1, 149, 'A man becomes the main suspect when his wife disappears on their anniversary.'],
+  ['Shutter Island', 'Thriller', 2010, 8.2, 138, 'A marshal investigates a disappearance at a hospital for the criminally insane.']
+];
