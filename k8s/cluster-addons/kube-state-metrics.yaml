@@ -30,7 +30,7 @@ spec:
           image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0
           args: ["--resources=nodes,pods,services,persistentvolumeclaims,namespaces,deployments,replicasets"]
           ports: [{ containerPort: 8080, name: http }]
-          resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }
+          resources: { requests: { cpu: 10m, memory: 32Mi, ephemeral-storage: 16Mi }, limits: { memory: 128Mi } }
           securityContext: { runAsNonRoot: true, runAsUser: 65534, allowPrivilegeEscalation: false }
 ---
 apiVersion: v1
