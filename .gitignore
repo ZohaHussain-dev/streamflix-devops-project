@@ -1,6 +1,23 @@
+# dependencies and build output
 node_modules/
+dist/
+coverage/
+__pycache__/
+.pytest_cache/
+test-results/
+reports/
+
+# secrets and local settings: never commit
 .env
-*.tfstate
-*.tfstate.backup
-.terraform/
 *.pem
+*.key
+kubeconfig*
+terraform/**/terraform.tfvars
+.vault_pass*
+
+# terraform state
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl.bak
+k8s/**/secret.env
