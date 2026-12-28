@@ -1,0 +1,67 @@
+name: CI/CD
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  IMAGE_TAG: gha-${{ github.run_number }}
+
+jobs:
+  code-scan:
+    name: API tests and SonarQube
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: API tests
+        run: scripts/ci/api-tests.sh
+      - name: Start a temporary SonarQube
+        run: |
+          docker run -d --name sonarqube -p 9000:9000 public.ecr.aws/docker/library/sonarqube:26.12.0.136340-community
+          timeout 240 bash -c 'until curl -s localhost:9000/api/system/status | grep -q "\"UP\""; do sleep 4; done'
+          token=$(curl -sf -u admin:admin -X POST "localhost:9000/api/user_tokens/generate?name=ci&type=GLOBAL_ANALYSIS_TOKEN" | jq -r .token)
+          echo "::add-mask::$token"; echo "SONAR_TOKEN=$token" >> "$GITHUB_ENV"
+      - name: SonarQube scan and quality gate
+        env: { SONAR_HOST_URL: "http://localhost:9000", SONAR_DOCKER_ARGS: "--network host" }
+        run: scripts/ci/sonar.sh
+
+  build-and-test:
+    name: Build, Trivy and UI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: scripts/ci/build.sh
+      - name: Trivy scan
+        run: scripts/ci/trivy.sh
+      - name: UI tests (Playwright, Selenium, Pylenium)
+        run: scripts/ci/ui-tests.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reports, path: reports/ }
+
+  minikube:
+    name: Kubernetes test on Minikube
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Minikube and build the images inside it
+        run: |
+          minikube start --driver=docker
+          eval "$(minikube docker-env)"
+          docker build -q -t local/streamflix-backend:latest backend
+          docker build -q -t local/streamflix-frontend:latest frontend
+      - name: Deploy, scale and self-heal
+        run: scripts/k8s-demo.sh | tee k8s-demo.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: minikube-demo, path: k8s-demo.txt }
