@@ -1,25 +1,28 @@
+# Runs all 3 tiers on one machine: docker compose up --build -d  ->  http://localhost:8080
+name: streamflix
+
 services:
   db:
-    image: postgres:16-alpine
-    container_name: netflix-db
+    image: public.ecr.aws/docker/library/postgres:16-alpine
+    container_name: streamflix-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER:?copy env.example to .env first}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    networks: [netflix-net]
+    networks: [data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   backend:
     build: ./backend
-    image: ${DOCKERHUB_USER:-local}/netflix-backend:latest
-    container_name: netflix-backend
+    image: ${REGISTRY:-local}/streamflix-backend:${IMAGE_TAG:-latest}
+    container_name: streamflix-backend
     restart: unless-stopped
     environment:
       DB_HOST: db
@@ -27,24 +30,27 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
     depends_on:
       db:
         condition: service_healthy
-    networks: [netflix-net]
+    networks: [web, data]
 
   frontend:
     build: ./frontend
-    image: ${DOCKERHUB_USER:-local}/netflix-frontend:latest
-    container_name: netflix-frontend
+    image: ${REGISTRY:-local}/streamflix-frontend:${IMAGE_TAG:-latest}
+    container_name: streamflix-frontend
     restart: unless-stopped
     ports:
-      - "80:80"
-    depends_on: [backend]
-    networks: [netflix-net]
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [web]
 
 volumes:
   pgdata:
 
 networks:
-  netflix-net:
+  web:
+  data:
