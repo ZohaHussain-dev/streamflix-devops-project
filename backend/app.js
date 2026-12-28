@@ -24,6 +24,9 @@ const pool = new Pool({
   database: process.env.DB_NAME || 'streamflixdb',
 });
 
+// Without this, a database restart would crash the whole backend; the pool reconnects by itself
+pool.on('error', (err) => console.error('Database connection lost:', err.message));
+
 // ---------- Prometheus metrics (used later in the monitoring module) ----------
 client.collectDefaultMetrics();
 const httpCounter = new client.Counter({
