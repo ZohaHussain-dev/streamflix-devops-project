@@ -6,7 +6,8 @@
 | All 3 containers running | `screenshots/step2-docker/docker-compose.png` | done |
 | Kubernetes nodes, pods, services, volume | `screenshots/step3-kubernetes/k8s-pods.png` | done |
 | Scaling, self-healing, saved data | `screenshots/step3-kubernetes/k8s-scaling-self-healing.png` | done |
-| Live website | `screenshots/step3-kubernetes/website-live.png` | done |
+| Every page of the redesigned website (preview with a sample user) | `screenshots/website/` | done |
+| Live website, first version | `screenshots/step3-kubernetes/website-live.png` | done |
 | API tests, UI tests | `screenshots/step5-tests/`, `screenshots/tests/` | done |
 | SonarQube scan passed (terminal) | `screenshots/step6-security/sonarqube-scan.png` | done |
 | Trivy: blocked image, then fixed image | `screenshots/step6-security/trivy-before.png`, `trivy-after.png` | done |

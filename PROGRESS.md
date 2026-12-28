@@ -8,7 +8,7 @@
 | 2 | Docker | Done and tested on the Jenkins server: images build, all 3 tiers healthy, images pushed to ECR. |
 | 3 | Kubernetes | Done and tested on K3s (AWS) and on Minikube (in GitHub Actions): scaling 2 to 4, self-healing, data kept after a database restart. |
 | 4 | Terraform + Ansible | Done and tested: 6 EC2 servers in eu-north-1, all configured by Ansible from the control server. |
-| 5 | Tests | Done: 10/10 API tests, 5/5 UI tests (3 Playwright, 1 Selenium, 1 Pylenium). |
+| 5 | Tests | Done: 10/10 API tests, 10/10 UI tests (8 Playwright, 1 Selenium, 1 Pylenium). |
 | 6 | CI/CD | Done and tested on 2026-12-28: Jenkins and GitHub Actions both passed on `main`, pushed to ECR and deployed. The site gave 3 failed checks out of 116 during that release, so pods now wait 5 seconds before stopping. |
 | 7 | Monitoring | Done and tested: all targets up, Grafana dashboard checked with live data, AppDown alert fired during a real outage test. |
 | 8 | Extras: ECS, GitLab, Bitbucket | ECS: ran on Fargate on 2026-12-28, tested, then removed to save credits. GitLab and Bitbucket: left out by choice. |

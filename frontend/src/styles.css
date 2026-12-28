@@ -100,7 +100,7 @@ input::placeholder { color: var(--soft); }
 
 .shelves { display: grid; gap: 44px; }
 .shelf { min-width: 0; }
-.page > .shelf { margin-top: 64px; }
+article.page > .shelf { margin-top: 64px; }
 .shelf-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
 .shelf-head a { padding: 8px 0; color: var(--lime); font-weight: 600; text-decoration: none; }
 .shelf-head a:hover { text-decoration: underline; }

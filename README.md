@@ -8,6 +8,8 @@ Streamflix is a small streaming catalogue with an original look (not Netflix ass
 | Application | Node.js 24 + Express, JWT auth, Prometheus `/metrics` | `backend/` |
 | Data | PostgreSQL 16 | (container image) |
 
+Pages: landing, sign up, sign in, home, browse (search, genre, sort), one page per movie, My List, profile, "How it's built" and "not found". Posters are drawn by code (`frontend/src/components/Poster.jsx`).
+
 ## Architecture
 
 ```
@@ -96,7 +98,7 @@ cd tests/ui && pytest -v
 | Suite | Tool | What it checks |
 |---|---|---|
 | `backend/tests/api.test.js` | Jest + Supertest | register, login, auth, browse, My List add/view/remove, metrics |
-| `tests/ui/test_playwright.py` | Playwright | register + login, wrong password, add to list + view list |
+| `tests/ui/test_playwright.py` | Playwright | sign up, sign in, wrong password, add to list + view list, search and filter, private and public pages |
 | `tests/ui/test_selenium.py` | Selenium | login and browse |
 | `tests/ui/test_pylenium.py` | Pylenium | login, add to list, view list |
 
