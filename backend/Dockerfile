@@ -1,11 +1,13 @@
+# Where the base images come from (GitHub Actions uses docker.io/library)
+ARG BASE_IMAGES=public.ecr.aws/docker/library
 # ---- Stage 1: install the production packages ----
-FROM public.ecr.aws/docker/library/node:24-alpine AS deps
+FROM ${BASE_IMAGES}/node:24-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 
 # ---- Stage 2: the image that runs ----
-FROM public.ecr.aws/docker/library/node:24-alpine
+FROM ${BASE_IMAGES}/node:24-alpine
 # npm and yarn are not needed to run the app; removing them removes their vulnerabilities
 RUN apk upgrade --no-cache \
  && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*

@@ -3,7 +3,7 @@ name: streamflix
 
 services:
   db:
-    image: public.ecr.aws/docker/library/postgres:16-alpine
+    image: ${BASE_IMAGES:-public.ecr.aws/docker/library}/postgres:16-alpine
     container_name: streamflix-db
     restart: unless-stopped
     environment:
@@ -20,7 +20,10 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        BASE_IMAGES: ${BASE_IMAGES:-public.ecr.aws/docker/library}
     image: ${REGISTRY:-local}/streamflix-backend:${IMAGE_TAG:-latest}
     container_name: streamflix-backend
     restart: unless-stopped
@@ -37,7 +40,10 @@ services:
     networks: [web, data]
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        BASE_IMAGES: ${BASE_IMAGES:-public.ecr.aws/docker/library}
     image: ${REGISTRY:-local}/streamflix-frontend:${IMAGE_TAG:-latest}
     container_name: streamflix-frontend
     restart: unless-stopped
