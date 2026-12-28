@@ -10,15 +10,9 @@ export async function api(path, { method = 'GET', body, token } = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || 'Request failed');
+    const err = new Error(data.error || 'Something went wrong. Please try again.');
     err.status = res.status;
     throw err;
   }
   return data;
-}
-
-// Placeholder poster: a colour gradient generated from the movie id (no image files needed).
-export function posterStyle(id) {
-  const h = (id * 53) % 360;
-  return { background: `linear-gradient(155deg, hsl(${h},70%,42%), hsl(${(h + 60) % 360},65%,14%))` };
 }
