@@ -5,7 +5,7 @@ Streamflix is a small streaming catalogue with an original look (not Netflix ass
 | Tier | Technology | Folder |
 |---|---|---|
 | Presentation | React 18 (Vite), served by Nginx | `frontend/` |
-| Application | Node.js 20 + Express, JWT auth, Prometheus `/metrics` | `backend/` |
+| Application | Node.js 24 + Express, JWT auth, Prometheus `/metrics` | `backend/` |
 | Data | PostgreSQL 16 | (container image) |
 
 ## Architecture
@@ -56,7 +56,7 @@ PROGRESS.md        what is done / what is left
 ## Run it locally
 
 ### Without Docker (development)
-Needs Node 20 and a PostgreSQL database.
+Needs Node 24 and a PostgreSQL database.
 ```bash
 cd backend && npm ci && DB_HOST=localhost DB_USER=streamflix DB_PASSWORD=streamflix DB_NAME=streamflixdb npm start
 cd frontend && npm ci && npm run dev        # http://localhost:5173 (proxies /api to :5000)
