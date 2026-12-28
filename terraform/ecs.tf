@@ -69,8 +69,8 @@ resource "aws_security_group" "ecs" {
   description = "Streamflix on ECS: website only"
   vpc_id      = aws_vpc.main.id
   ingress {
-    from_port   = 80
-    to_port     = 80
+    from_port   = 8080
+    to_port     = 8080
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
@@ -118,7 +118,7 @@ resource "aws_ecs_task_definition" "app" {
       name             = "frontend"
       image            = "${aws_ecr_repository.app["frontend"].repository_url}:${var.ecs_image_tag}"
       essential        = true
-      portMappings     = [{ containerPort = 80 }]
+      portMappings     = [{ containerPort = 8080 }]
       environment      = [{ name = "BACKEND_HOST", value = "127.0.0.1" }]
       logConfiguration = local.ecs_logs
     },
