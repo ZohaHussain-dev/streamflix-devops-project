@@ -11,7 +11,7 @@
 | 5 | Tests | Done: 10/10 API tests, 5/5 UI tests (3 Playwright, 1 Selenium, 1 Pylenium). |
 | 6 | CI/CD | Done and tested on 2026-12-28: Jenkins and GitHub Actions both passed on `main`, pushed to ECR and deployed. The site gave 3 failed checks out of 116 during that release, so pods now wait 5 seconds before stopping. |
 | 7 | Monitoring | Done and tested: all targets up, Grafana dashboard checked with live data, AppDown alert fired during a real outage test. |
-| 8 | Extras: ECS, GitLab, Bitbucket | ECS: ran on Fargate on 2026-12-28, tested, then removed to save credits. GitLab and Bitbucket: not started, need accounts. |
+| 8 | Extras: ECS, GitLab, Bitbucket | ECS: ran on Fargate on 2026-12-28, tested, then removed to save credits. GitLab and Bitbucket: left out by choice. |
 
 ## Decisions
 - Region eu-north-1: the account may run 16 vCPUs there, but only 5 in ap-south-1.
