@@ -1,11 +1,11 @@
 # Streamflix – a 3-tier app with a full DevOps pipeline
 
-Streamflix is a small streaming catalogue with an original look (not Netflix assets): users **register, log in, browse movies, add titles to My List and view My List**. The app is the vehicle for the semester DevOps project. It uses Git, Docker, Kubernetes, Terraform, Ansible, Jenkins, GitHub Actions, Playwright, Selenium, Pylenium, SonarQube, Trivy, Prometheus and Grafana on AWS (`ap-south-1`).
+Streamflix is a small streaming catalogue with an original look (not Netflix assets): users **register, log in, browse movies, add titles to My List and view My List**. The app is the vehicle for the semester DevOps project. It uses Git, Docker, Kubernetes, Terraform, Ansible, Jenkins, GitHub Actions, Playwright, Selenium, Pylenium, SonarQube, Trivy, Prometheus and Grafana on AWS (`eu-north-1`).
 
 | Tier | Technology | Folder |
 |---|---|---|
 | Presentation | React 18 (Vite), served by Nginx | `frontend/` |
-| Application | Node.js 20 + Express, JWT auth, Prometheus `/metrics` | `backend/` |
+| Application | Node.js 24 + Express, JWT auth, Prometheus `/metrics` | `backend/` |
 | Data | PostgreSQL 16 | (container image) |
 
 ## Architecture
@@ -56,7 +56,7 @@ PROGRESS.md        what is done / what is left
 ## Run it locally
 
 ### Without Docker (development)
-Needs Node 20 and a PostgreSQL database.
+Needs Node 24 and a PostgreSQL database.
 ```bash
 cd backend && npm ci && DB_HOST=localhost DB_USER=streamflix DB_PASSWORD=streamflix DB_NAME=streamflixdb npm start
 cd frontend && npm ci && npm run dev        # http://localhost:5173 (proxies /api to :5000)
@@ -73,9 +73,9 @@ docker compose ps
 ### On Minikube
 ```bash
 minikube start
-eval $(minikube docker-env)
-docker build -t streamflix/streamflix-backend:latest backend
-docker build -t streamflix/streamflix-frontend:latest frontend
+docker build -t local/streamflix-backend:latest backend
+docker build -t local/streamflix-frontend:latest frontend
+minikube image load local/streamflix-backend:latest local/streamflix-frontend:latest
 cp k8s/overlays/minikube/secret.env.example k8s/overlays/minikube/secret.env   # change values
 kubectl apply -k k8s/overlays/minikube
 kubectl -n streamflix get pods
@@ -104,8 +104,8 @@ cd tests/ui && pytest -v
 
 1. `cd terraform && cp terraform.tfvars.example terraform.tfvars` and put your IP in `admin_cidrs`.
 2. `terraform init && terraform apply`: creates the VPC, security groups, IAM roles, ECR repositories and 6 EC2 servers. Passwords are generated and stored encrypted in **SSM Parameter Store** (`/streamflix/*`).
-3. `./scripts/run-ansible.sh` starts the playbooks **on the control server** (through AWS SSM). Ansible installs K3s, Jenkins, SonarQube and the monitoring stack, then builds the images, pushes them to ECR and deploys the app.
-4. After that, every push to GitHub runs the pipeline, which redeploys automatically.
+3. `CONTROL_IP=... SSH_KEY=... scripts/run-ansible.sh base k3s sonarqube app jenkins monitoring` copies the project to the control server and runs the playbooks **there**. Ansible installs K3s, Jenkins, SonarQube and monitoring, builds the images, pushes them to ECR and deploys the app.
+4. After that, every push to `main` runs the Jenkins pipeline, which redeploys automatically.
 
 Security: SSH (22), Jenkins (8080), SonarQube (9000), Grafana (3000), Prometheus (9090) and Alertmanager (9093) only accept the admin IP. Only the website (80) is public. Servers use IAM roles, so no AWS keys are stored on them.
 
