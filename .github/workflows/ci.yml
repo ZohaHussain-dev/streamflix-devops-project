@@ -13,6 +13,7 @@ defaults:
   run: { shell: bash } # also stops on errors inside pipes
 env:
   IMAGE_TAG: gha-${{ github.run_number }}
+  BASE_IMAGES: docker.io/library
 
 jobs:
   code-scan:
@@ -26,7 +27,7 @@ jobs:
         run: scripts/ci/api-tests.sh
       - name: Start a temporary SonarQube
         run: |
-          docker run -d --name sonarqube -p 9000:9000 public.ecr.aws/docker/library/sonarqube:26.12.0.136340-community
+          docker run -d --name sonarqube -p 9000:9000 $BASE_IMAGES/sonarqube:26.12.0.136340-community
           timeout 240 bash -c 'until curl -s localhost:9000/api/system/status | grep -q "\"UP\""; do sleep 4; done'
           token=$(curl -sf -u admin:admin -X POST "localhost:9000/api/user_tokens/generate?name=ci&type=GLOBAL_ANALYSIS_TOKEN" | jq -r .token)
           echo "::add-mask::$token"; echo "SONAR_TOKEN=$token" >> "$GITHUB_ENV"
@@ -64,8 +65,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build the images and start Minikube
         run: |
-          docker build -q -t local/streamflix-backend:latest backend
-          docker build -q -t local/streamflix-frontend:latest frontend
+          docker build -q --build-arg BASE_IMAGES -t local/streamflix-backend:latest backend
+          docker build -q --build-arg BASE_IMAGES -t local/streamflix-frontend:latest frontend
           minikube start --driver=docker
           minikube image load local/streamflix-backend:latest local/streamflix-frontend:latest
       - name: Deploy, scale and self-heal

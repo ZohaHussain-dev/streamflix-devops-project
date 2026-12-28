@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: streamflix
 resources: [../../base]
 images:
+  - { name: public.ecr.aws/docker/library/postgres, newName: docker.io/library/postgres }
   - { name: streamflix-backend, newName: local/streamflix-backend, newTag: latest }
   - { name: streamflix-frontend, newName: local/streamflix-frontend, newTag: latest }
 secretGenerator:
