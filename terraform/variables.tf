@@ -30,7 +30,8 @@ variable "servers" {
   }
 }
 
-variable "github_repo" {
-  type    = string
-  default = "ZohaHussain-dev/streamflix-devops-project"
+variable "github_subject" {
+  description = "How GitHub names this repository in its tokens: gh api repos/OWNER/REPO/actions/oidc/customization/sub"
+  type        = string
+  default     = "repo:ZohaHussain-dev@201783732/streamflix-devops-project@1501598562"
 }

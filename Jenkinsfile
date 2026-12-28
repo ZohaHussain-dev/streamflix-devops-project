@@ -19,7 +19,10 @@ pipeline {
     stage('Build images')      { steps { sh 'scripts/ci/build.sh' } }
     stage('Trivy scan')        { steps { sh 'scripts/ci/trivy.sh' } }
     stage('UI tests')          { steps { sh 'scripts/ci/ui-tests.sh' } }
-    stage('Push to ECR')       { when { branch 'main' } steps { sh 'scripts/ci/push.sh' } }
+    stage('Push to ECR') {
+      when { branch 'main' }
+      steps { sh 'scripts/ci/push.sh' }
+    }
     stage('Deploy to Kubernetes') {
       when { branch 'main' }
       steps { withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) { sh 'scripts/deploy.sh "$REGISTRY" "$IMAGE_TAG"' } }
