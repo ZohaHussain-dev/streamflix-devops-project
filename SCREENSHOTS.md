@@ -14,7 +14,8 @@
 | SonarQube dashboard | SonarQube > Projects > Streamflix (needs login) | to do |
 | Grafana dashboard | Grafana home page (needs login) | to do |
 | Jenkins pipeline run | Jenkins > streamflix > main (needs login) | to do |
-| GitHub Actions run, Minikube demo | GitHub > Actions | to do |
+| Minikube: scaling, self-healing, saved data | `screenshots/step3-kubernetes/minikube-demo.png` | done |
+| GitHub Actions run, all jobs passed | `screenshots/step6-pipelines/github-actions-passed.png` | done |
 
 Terminal images are made from the saved output of the real commands.
 Page addresses: `cd terraform && terraform output urls`.
