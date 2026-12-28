@@ -1,6 +1,5 @@
 const crypto = require('crypto');
 const express = require('express');
-const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Pool } = require('pg');
@@ -8,7 +7,7 @@ const client = require('prom-client');
 const seedMovies = require('./movies');
 
 const app = express();
-app.use(cors());
+app.disable('x-powered-by'); // do not tell visitors which framework is used
 app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
@@ -20,7 +19,7 @@ const pool = new Pool({
   host: process.env.DB_HOST || 'db',
   port: process.env.DB_PORT || 5432,
   user: process.env.DB_USER || 'streamflix',
-  password: process.env.DB_PASSWORD || 'streamflix',
+  password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME || 'streamflixdb',
 });
 
@@ -153,7 +152,7 @@ app.get('/api/movies', auth, wrap(async (req, res) => {
 }));
 
 app.get('/api/movies/:id', auth, wrap(async (req, res) => {
-  const id = parseInt(req.params.id, 10);
+  const id = Number.parseInt(req.params.id, 10);
   const r = await pool.query(
     `SELECT m.*, (l.movie_id IS NOT NULL) AS in_list
        FROM movies m LEFT JOIN my_list l ON l.movie_id = m.id AND l.user_id = $1
@@ -171,7 +170,7 @@ app.get('/api/mylist', auth, wrap(async (req, res) => {
 }));
 
 app.post('/api/mylist/:movieId', auth, wrap(async (req, res) => {
-  const movieId = parseInt(req.params.movieId, 10);
+  const movieId = Number.parseInt(req.params.movieId, 10);
   const exists = await pool.query('SELECT 1 FROM movies WHERE id = $1', [movieId]);
   if (!exists.rows.length) return res.status(404).json({ error: 'Movie not found' });
   await pool.query('INSERT INTO my_list (user_id, movie_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [req.user.id, movieId]);
@@ -179,7 +178,7 @@ app.post('/api/mylist/:movieId', auth, wrap(async (req, res) => {
 }));
 
 app.delete('/api/mylist/:movieId', auth, wrap(async (req, res) => {
-  await pool.query('DELETE FROM my_list WHERE user_id = $1 AND movie_id = $2', [req.user.id, parseInt(req.params.movieId, 10)]);
+  await pool.query('DELETE FROM my_list WHERE user_id = $1 AND movie_id = $2', [req.user.id, Number.parseInt(req.params.movieId, 10)]);
   res.json({ message: 'Removed from My List' });
 }));
 

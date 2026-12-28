@@ -2,8 +2,9 @@ import { posterStyle } from '../api.js';
 
 export default function MovieModal({ movie, onClose, onToggle }) {
   return (
-    <div className="modal" onClick={onClose} data-testid="modal">
-      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+    <div className="modal" data-testid="modal">
+      <button type="button" className="modal-backdrop" onClick={onClose} aria-label="Close details" />
+      <div className="modal-box">
         <button data-testid="modal-close" className="modal-close" onClick={onClose} aria-label="Close">
           ×
         </button>

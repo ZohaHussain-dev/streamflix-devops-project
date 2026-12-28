@@ -14,7 +14,7 @@ RUN apk upgrade --no-cache \
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY app.js movies.js server.js ./
 EXPOSE 5000
 USER node
 HEALTHCHECK --interval=15s --timeout=3s CMD wget -qO- http://127.0.0.1:5000/api/health || exit 1

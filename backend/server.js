@@ -9,4 +9,7 @@ initDb().then(() => {
     server.close(() => pool.end().finally(() => process.exit(0)));
     server.closeIdleConnections();
   });
+}).catch((err) => {
+  console.error('Could not start:', err.message);
+  process.exit(1);
 });

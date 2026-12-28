@@ -56,6 +56,8 @@ main { padding: 10px 4% 40px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
 .card { flex: 0 0 170px; height: 240px; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end;
   cursor: pointer; transition: transform .2s; position: relative; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.card { border: 0; font: inherit; color: inherit; text-align: left; align-items: flex-start; cursor: pointer; }
+.card:focus-visible { outline: 3px solid #f59e0b; }
 .card:hover { transform: translateY(-4px) scale(1.03); }
 .c-title { font-weight: 700; font-size: 16px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .c-meta { font-size: 12px; color: #e2e8f0; margin-top: 4px; }
@@ -65,6 +67,7 @@ main { padding: 10px 4% 40px; }
 /* Modal */
 .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, .75); display: flex; align-items: center; justify-content: center; z-index: 50; }
 .modal-box { background: var(--panel); width: 560px; max-width: 92%; border-radius: 14px; overflow: hidden; position: relative; border: 1px solid #1e293b; }
+.modal-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent; cursor: default; }
 .modal-poster { height: 200px; }
 .modal-body { padding: 22px; }
 .modal-body h2 { margin: 0 0 6px; }
