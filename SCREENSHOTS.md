@@ -11,9 +11,12 @@
 | SonarQube scan passed (terminal) | `screenshots/step6-security/sonarqube-scan.png` | done |
 | Trivy: blocked image, then fixed image | `screenshots/step6-security/trivy-before.png`, `trivy-after.png` | done |
 | Alert firing, Prometheus targets | `screenshots/step7-monitoring/` | done |
-| SonarQube dashboard | SonarQube > Projects > Streamflix (needs login) | to do |
-| Grafana dashboard | Grafana home page (needs login) | to do |
-| Jenkins pipeline run | Jenkins > streamflix > main (needs login) | to do |
+| SonarQube dashboard, quality gate passed | `screenshots/step6-security/sonarqube-dashboard.jpg` | done |
+| Grafana dashboard | `screenshots/step7-monitoring/grafana-dashboard.jpg` | done |
+| Jenkins release run, passed | `screenshots/step6-pipelines/jenkins-main-passed.jpg` | done |
+| Jenkins stages | Jenkins > streamflix > main > #1 > Pipeline Overview (needs login) | to do |
+| GitHub Actions release run with deploy | `screenshots/step6-pipelines/github-actions-deploy.png` | done |
+| App on AWS ECS | `screenshots/step8-ecs/` | done |
 | Minikube: scaling, self-healing, saved data | `screenshots/step3-kubernetes/minikube-demo.png` | done |
 | GitHub Actions run, all jobs passed | `screenshots/step6-pipelines/github-actions-passed.png` | done |
 

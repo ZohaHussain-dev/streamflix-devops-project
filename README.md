@@ -105,7 +105,11 @@ cd tests/ui && pytest -v
 1. `cd terraform && cp terraform.tfvars.example terraform.tfvars` and put your IP in `admin_cidrs`.
 2. `terraform init && terraform apply`: creates the VPC, security groups, IAM roles, ECR repositories and 6 EC2 servers. Passwords are generated and stored encrypted in **SSM Parameter Store** (`/streamflix/*`).
 3. `CONTROL_IP=... SSH_KEY=... scripts/run-ansible.sh base k3s sonarqube app jenkins monitoring` copies the project to the control server and runs the playbooks **there**. Ansible installs K3s, Jenkins, SonarQube and monitoring, builds the images, pushes them to ECR and deploys the app.
-4. After that, every push to `main` runs the Jenkins pipeline, which redeploys automatically.
+4. After that, every push to `main` runs Jenkins and GitHub Actions. Each one tests, pushes images to ECR and redeploys.
+   If you change files in `k8s/` or `scripts/deploy.sh`, run the `app` playbook first: GitHub Actions deploys with the copy on the K3s server.
+
+### Optional: AWS ECS Fargate
+`cd terraform && terraform apply -var ecs_image_tag=<tag in ECR>` starts a demo copy on port 8080. `terraform apply` without the variable removes it.
 
 Security: SSH (22), Jenkins (8080), SonarQube (9000), Grafana (3000), Prometheus (9090) and Alertmanager (9093) only accept the admin IP. Only the website (80) is public. Servers use IAM roles, so no AWS keys are stored on them.
 
