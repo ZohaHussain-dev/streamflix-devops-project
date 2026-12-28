@@ -1,6 +1,6 @@
 variable "region" {
   type    = string
-  default = "ap-south-1"
+  default = "eu-north-1" # this account may run 16 vCPUs here, but only 5 in ap-south-1
 }
 
 variable "project" {
@@ -22,9 +22,9 @@ variable "servers" {
   type        = map(object({ type = string, disk = number }))
   default = {
     control    = { type = "t3.micro", disk = 10 }
-    jenkins    = { type = "t3.medium", disk = 30 }
-    sonarqube  = { type = "t3.medium", disk = 20 }
-    k3s-server = { type = "t3.medium", disk = 20 }
+    jenkins    = { type = "c7i-flex.large", disk = 30 }
+    sonarqube  = { type = "c7i-flex.large", disk = 20 }
+    k3s-server = { type = "t3.small", disk = 20 }
     k3s-worker = { type = "t3.small", disk = 20 }
     monitoring = { type = "t3.small", disk = 15 }
   }

@@ -13,8 +13,11 @@ resource "aws_instance" "server" {
   iam_instance_profile   = aws_iam_instance_profile.server[each.key].name
 
   # Standard credits: a busy server slows down instead of adding extra cost
-  credit_specification {
-    cpu_credits = "standard"
+  dynamic "credit_specification" {
+    for_each = startswith(each.value.type, "t3") ? [1] : []
+    content {
+      cpu_credits = "standard"
+    }
   }
 
   metadata_options {
