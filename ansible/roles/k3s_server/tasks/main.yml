@@ -1,0 +1,40 @@
+- name: Let the kubelet pull from AWS ECR with the server's IAM role
+  ansible.builtin.include_tasks: ../../k3s_worker/tasks/ecr.yml
+
+- name: Download the K3s installer
+  ansible.builtin.get_url: { url: https://get.k3s.io, dest: /usr/local/bin/k3s-install.sh, mode: "0755" }
+
+- name: Install the K3s server
+  ansible.builtin.command: /usr/local/bin/k3s-install.sh
+  args: { creates: /etc/systemd/system/k3s.service }
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+    INSTALL_K3S_EXEC: "server --node-name streamflix-k3s-server --secrets-encryption"
+    K3S_TOKEN: "{{ k3s_token }}"
+  no_log: true
+
+- name: Wait until the server node is ready
+  ansible.builtin.command: k3s kubectl wait --for=condition=Ready node/streamflix-k3s-server --timeout=20s
+  register: ready
+  until: ready.rc == 0
+  retries: 15
+  delay: 5
+  changed_when: false
+
+- name: Copy cluster add-ons
+  ansible.builtin.copy: { src: "{{ playbook_dir }}/../../k8s/cluster-addons/", dest: /opt/cluster-addons/, mode: "0644" }
+
+- name: Apply cluster add-ons (service accounts, kube-state-metrics)
+  ansible.builtin.command: k3s kubectl apply -f /opt/cluster-addons/
+  register: addons
+  changed_when: "'created' in addons.stdout or 'configured' in addons.stdout"
+
+- name: Store the app passwords as a Kubernetes Secret
+  ansible.builtin.shell: >
+    k3s kubectl -n streamflix create secret generic streamflix-secret
+    --from-literal=DB_PASSWORD="$DB_PASSWORD" --from-literal=JWT_SECRET="$JWT_SECRET"
+    --dry-run=client -o yaml | k3s kubectl apply -f -
+  environment: { DB_PASSWORD: "{{ db_password }}", JWT_SECRET: "{{ jwt_secret }}" }
+  register: app_secret
+  changed_when: "'unchanged' not in app_secret.stdout"
+  no_log: true

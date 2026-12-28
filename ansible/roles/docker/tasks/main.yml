@@ -1,0 +1,17 @@
+- name: Install Docker, Compose and Buildx
+  ansible.builtin.apt:
+    name: [docker.io, docker-compose-v2, docker-buildx, python3-docker]
+    lock_timeout: 300
+
+- name: Limit container log size
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: '{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"}}'
+    mode: "0644"
+  register: daemon
+
+- name: Start Docker
+  ansible.builtin.service: { name: docker, enabled: true, state: "{{ 'restarted' if daemon.changed else 'started' }}" }
+
+- name: Let the devops user run Docker
+  ansible.builtin.user: { name: devops, groups: docker, append: true }

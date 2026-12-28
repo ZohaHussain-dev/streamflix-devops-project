@@ -1,0 +1,30 @@
+# The pipeline's login: it can only change things inside the "streamflix" namespace
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: deployer, namespace: streamflix }
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: deployer-token
+  namespace: streamflix
+  annotations: { kubernetes.io/service-account.name: deployer }
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: deployer, namespace: streamflix }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: edit }
+subjects: [{ kind: ServiceAccount, name: deployer, namespace: streamflix }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: streamflix-namespace }
+rules:
+  - { apiGroups: [""], resources: [namespaces], resourceNames: [streamflix], verbs: [get, patch] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: deployer-namespace }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: streamflix-namespace }
+subjects: [{ kind: ServiceAccount, name: deployer, namespace: streamflix }]

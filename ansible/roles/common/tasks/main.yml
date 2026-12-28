@@ -1,0 +1,23 @@
+- name: Install basic packages and the Prometheus node exporter
+  ansible.builtin.apt:
+    name: [curl, git, unzip, jq, ca-certificates, python3-requests, prometheus-node-exporter]
+    update_cache: true
+    cache_valid_time: 3600
+    install_recommends: false
+    lock_timeout: 300
+
+- name: Set the server name
+  ansible.builtin.hostname: { name: "streamflix-{{ inventory_hostname }}" }
+
+- name: Create the devops user
+  ansible.builtin.user: { name: devops, shell: /bin/bash }
+
+- name: Create 2 GB of swap (safety net for the small servers)
+  ansible.builtin.shell: fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  args: { creates: /swapfile }
+
+- name: Keep swap after a restart
+  ansible.posix.mount: { path: none, src: /swapfile, fstype: swap, opts: sw, state: present }
+
+- name: Start the node exporter
+  ansible.builtin.service: { name: prometheus-node-exporter, state: started, enabled: true }

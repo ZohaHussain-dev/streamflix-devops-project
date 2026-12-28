@@ -1,0 +1,9 @@
+# K3s on AWS. REGISTRY and TAG are filled in by scripts/deploy.sh.
+# The Secret "streamflix-secret" is created by Ansible from SSM Parameter Store.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: streamflix
+resources: [../../base, ingress.yaml]
+images:
+  - { name: streamflix-backend, newName: REGISTRY/streamflix-backend, newTag: "TAG" }
+  - { name: streamflix-frontend, newName: REGISTRY/streamflix-frontend, newTag: "TAG" }
