@@ -1,13 +1,16 @@
-import { posterStyle } from '../api.js';
+import { Link } from 'react-router-dom';
+import Poster from './Poster.jsx';
+import { runtime } from '../catalogue.js';
 
-export default function MovieCard({ movie, onOpen }) {
+export default function MovieCard({ movie }) {
   return (
-    <button type="button" className="card" data-testid="movie-card" style={posterStyle(movie.id)} onClick={() => onOpen(movie)}>
-      {movie.in_list && <span className="badge">In My List</span>}
-      <span className="c-title">{movie.title}</span>
-      <span className="c-meta">
-        {movie.year} • ★ {movie.rating}
+    <Link to={`/title/${movie.id}`} className="card" data-testid="movie-card">
+      <span className="card-art">
+        <Poster movie={movie} />
+        {movie.in_list && <span className="saved">Saved</span>}
       </span>
-    </button>
+      <span className="c-title">{movie.title}</span>
+      <span className="c-meta">{movie.year}, {runtime(movie.duration_min)}</span>
+    </Link>
   );
 }
