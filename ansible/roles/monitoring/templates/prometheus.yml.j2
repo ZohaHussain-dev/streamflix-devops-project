@@ -1,0 +1,55 @@
+{% set api = hostvars['k3s-server'].private_ip_address ~ ':6443' %}
+{% macro k8s(role) %}
+    scheme: https
+    authorization: { credentials_file: /etc/prometheus/k8s-token }
+    tls_config: { ca_file: /etc/prometheus/k8s-ca.crt }
+    kubernetes_sd_configs:
+      - role: {{ role }}
+        api_server: https://{{ api }}
+        authorization: { credentials_file: /etc/prometheus/k8s-token }
+        tls_config: { ca_file: /etc/prometheus/k8s-ca.crt }
+{% endmacro %}
+global: { scrape_interval: 15s, evaluation_interval: 15s }
+rule_files: [/etc/prometheus/alerts.yml]
+alerting:
+  alertmanagers: [{ static_configs: [{ targets: [alertmanager:9093] }] }]
+scrape_configs:
+  - job_name: servers
+    static_configs:
+{% for h in groups['all'] | sort %}
+      - targets: ["{{ hostvars[h].private_ip_address }}:9100"]
+        labels: { server: "{{ h }}" }
+{% endfor %}
+  - job_name: website
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs:
+      - targets: ["http://{{ hostvars['k3s-server'].private_ip_address }}/api/ready"]
+    relabel_configs:
+      - { source_labels: [__address__], target_label: __param_target }
+      - { target_label: page, replacement: website }
+      - { target_label: __address__, replacement: "blackbox:9115" }
+  - job_name: backend
+{{ k8s('pod') }}
+    relabel_configs:
+      - { source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape], action: keep, regex: "true" }
+      - { source_labels: [__meta_kubernetes_namespace], action: keep, regex: streamflix }
+      - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_pod_name, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        regex: (.+);(.+);(.+)
+        target_label: __metrics_path__
+        replacement: /api/v1/namespaces/$1/pods/$2:$3/proxy/metrics
+      - { target_label: __address__, replacement: "{{ api }}" }
+      - { source_labels: [__meta_kubernetes_pod_name], target_label: pod }
+      - { source_labels: [__meta_kubernetes_pod_name], target_label: instance }
+  - job_name: containers
+{{ k8s('node') }}
+    relabel_configs:
+      - { source_labels: [__meta_kubernetes_node_name], regex: (.+), target_label: __metrics_path__, replacement: "/api/v1/nodes/$1/proxy/metrics/cadvisor" }
+      - { target_label: __address__, replacement: "{{ api }}" }
+  - job_name: kube-state
+    scheme: https
+    authorization: { credentials_file: /etc/prometheus/k8s-token }
+    tls_config: { ca_file: /etc/prometheus/k8s-ca.crt }
+    metrics_path: /api/v1/namespaces/monitoring/services/kube-state-metrics:8080/proxy/metrics
+    honor_labels: true
+    static_configs: [{ targets: ["{{ api }}"] }]

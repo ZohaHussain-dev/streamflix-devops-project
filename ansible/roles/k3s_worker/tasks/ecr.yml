@@ -1,0 +1,21 @@
+- name: Create the credential provider folder
+  ansible.builtin.file: { path: /var/lib/rancher/credentialprovider/bin, state: directory, mode: "0755" }
+
+- name: Download the ECR credential provider
+  ansible.builtin.get_url:
+    url: https://artifacts.k8s.io/binaries/cloud-provider-aws/v1.31.0/linux/amd64/ecr-credential-provider-linux-amd64
+    dest: /var/lib/rancher/credentialprovider/bin/ecr-credential-provider
+    mode: "0755"
+
+- name: Configure the ECR credential provider
+  ansible.builtin.copy:
+    dest: /var/lib/rancher/credentialprovider/config.yaml
+    mode: "0644"
+    content: |
+      apiVersion: kubelet.config.k8s.io/v1
+      kind: CredentialProviderConfig
+      providers:
+        - name: ecr-credential-provider
+          matchImages: ["*.dkr.ecr.*.amazonaws.com"]
+          defaultCacheDuration: 6h
+          apiVersion: credentialprovider.kubelet.k8s.io/v1

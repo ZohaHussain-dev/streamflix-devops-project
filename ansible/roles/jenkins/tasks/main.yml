@@ -1,0 +1,120 @@
+- name: Install Java and tools
+  ansible.builtin.apt: { name: [openjdk-21-jre-headless, fontconfig], lock_timeout: 300 }
+
+- name: Add the Jenkins package key
+  ansible.builtin.get_url: { url: https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key, dest: /etc/apt/keyrings/jenkins.asc, mode: "0644" }
+
+- name: Add the Jenkins package source
+  ansible.builtin.apt_repository: { repo: "deb [signed-by=/etc/apt/keyrings/jenkins.asc] https://pkg.jenkins.io/debian-stable binary/", filename: jenkins }
+
+- name: Create the service settings folder
+  ansible.builtin.file: { path: /etc/systemd/system/jenkins.service.d, state: directory, mode: "0755" }
+
+- name: Settings used when Jenkins starts (no setup wizard, limited memory)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/jenkins.service.d/override.conf
+    mode: "0644"
+    content: |
+      [Service]
+      Environment="JAVA_OPTS=-Djava.awt.headless=true -Djenkins.install.runSetupWizard=false -Xmx1g"
+      Environment="CASC_JENKINS_CONFIG=/var/lib/jenkins/casc/jenkins.yaml"
+  register: service_settings
+
+- name: Install Jenkins
+  ansible.builtin.apt: { name: jenkins, update_cache: true, lock_timeout: 300 }
+
+- name: Let Jenkins use Docker
+  ansible.builtin.user: { name: jenkins, groups: docker, append: true }
+  register: docker_group
+
+- name: Install kubectl
+  ansible.builtin.get_url: { url: "https://dl.k8s.io/release/{{ k3s_version.split('+')[0] }}/bin/linux/amd64/kubectl", dest: /usr/local/bin/kubectl, mode: "0755" }
+
+- name: Download the plugin installer
+  ansible.builtin.get_url:
+    url: https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/2.17.0/jenkins-plugin-manager-2.17.0.jar
+    dest: /opt/jenkins-plugin-manager.jar
+    mode: "0644"
+
+- name: Install plugins
+  ansible.builtin.command: >
+    java -jar /opt/jenkins-plugin-manager.jar --war /usr/share/java/jenkins.war -d /var/lib/jenkins/plugins
+    --plugins configuration-as-code job-dsl workflow-aggregator workflow-multibranch git junit credentials-binding plain-credentials timestamper pipeline-graph-view
+  args: { creates: /var/lib/jenkins/plugins/job-dsl.jpi }
+  register: plugins
+
+- name: Give Jenkins its plugin files
+  ansible.builtin.file: { path: /var/lib/jenkins/plugins, state: directory, owner: jenkins, group: jenkins, recurse: true }
+
+- name: Find the AWS account
+  ansible.builtin.command: aws sts get-caller-identity --query Account --output text
+  register: account
+  changed_when: false
+
+- name: Check for an existing SonarQube token
+  ansible.builtin.slurp: { src: /var/lib/jenkins/casc/sonar-token }
+  register: saved_token
+  failed_when: false
+  no_log: true
+
+- name: Create the SonarQube project and pipeline token
+  when: saved_token.content is not defined
+  no_log: true
+  block:
+    - name: Create the project
+      ansible.builtin.uri: &sonar
+        url: "http://{{ hostvars['sonarqube'].private_ip_address }}:9000/api/projects/create"
+        method: POST
+        user: admin
+        password: "{{ sonar_admin_password }}"
+        force_basic_auth: true
+        body_format: form-urlencoded
+        body: { project: streamflix, name: Streamflix, mainBranch: main }
+        status_code: [200, 400] # 400 = already exists
+    - name: Remove an old token
+      ansible.builtin.uri:
+        <<: *sonar
+        url: "http://{{ hostvars['sonarqube'].private_ip_address }}:9000/api/user_tokens/revoke"
+        body: { name: jenkins }
+        status_code: 204
+    - name: Create the token
+      ansible.builtin.uri:
+        <<: *sonar
+        url: "http://{{ hostvars['sonarqube'].private_ip_address }}:9000/api/user_tokens/generate"
+        body: { name: jenkins, type: PROJECT_ANALYSIS_TOKEN, projectKey: streamflix }
+        status_code: 200
+      register: new_token
+
+- name: Get the limited Kubernetes login for deployments
+  ansible.builtin.command: k3s kubectl -n streamflix get secret deployer-token -o json
+  delegate_to: k3s-server
+  register: deployer
+  changed_when: false
+  no_log: true
+
+- name: Create the Jenkins settings folder
+  ansible.builtin.file: { path: /var/lib/jenkins/casc, state: directory, owner: jenkins, group: jenkins, mode: "0700" }
+
+- name: Save the SonarQube token
+  ansible.builtin.copy: { dest: /var/lib/jenkins/casc/sonar-token, content: "{{ new_token.json.token }}", owner: jenkins, group: jenkins, mode: "0400" }
+  when: saved_token.content is not defined
+  no_log: true
+
+- name: Write the Jenkins settings
+  ansible.builtin.template: { src: jenkins.yaml.j2, dest: /var/lib/jenkins/casc/jenkins.yaml, owner: jenkins, group: jenkins, mode: "0400" }
+  vars:
+    sonar_token: "{{ new_token.json.token if new_token.json is defined else (saved_token.content | b64decode) }}"
+    kube: "{{ (deployer.stdout | from_json).data }}"
+  register: casc
+  no_log: true
+
+- name: Restart Jenkins when something changed
+  ansible.builtin.systemd_service: { name: jenkins, state: restarted, enabled: true, daemon_reload: true }
+  when: service_settings.changed or plugins.changed or casc.changed or docker_group.changed
+
+- name: Wait until Jenkins answers
+  ansible.builtin.uri: { url: "http://localhost:8080/login" }
+  register: web
+  until: web.status == 200
+  retries: 30
+  delay: 6

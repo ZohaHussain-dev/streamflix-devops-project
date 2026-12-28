@@ -1,0 +1,11 @@
+aws_region: eu-north-1
+project: streamflix
+k3s_version: v1.37.4+k3s1
+# Passwords are read from AWS SSM Parameter Store when needed (never stored in Git)
+ssm: "/{{ project }}"
+db_password: "{{ lookup('amazon.aws.ssm_parameter', ssm + '/db_password', region=aws_region) }}"
+jwt_secret: "{{ lookup('amazon.aws.ssm_parameter', ssm + '/jwt_secret', region=aws_region) }}"
+k3s_token: "{{ lookup('amazon.aws.ssm_parameter', ssm + '/k3s_token', region=aws_region) }}"
+sonar_admin_password: "{{ lookup('amazon.aws.ssm_parameter', ssm + '/sonar_admin', region=aws_region) }}"
+grafana_admin_password: "{{ lookup('amazon.aws.ssm_parameter', ssm + '/grafana_admin', region=aws_region) }}"
+jenkins_admin_password: "{{ lookup('amazon.aws.ssm_parameter', ssm + '/jenkins_admin', region=aws_region) }}"

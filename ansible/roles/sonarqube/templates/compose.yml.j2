@@ -1,0 +1,17 @@
+services:
+  db:
+    image: public.ecr.aws/docker/library/postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: sonar, POSTGRES_PASSWORD: "{{ sonar_admin_password }}", POSTGRES_DB: sonar }
+    volumes: [db:/var/lib/postgresql/data]
+  sonarqube:
+    image: public.ecr.aws/docker/library/sonarqube:26.12.0.136340-community
+    restart: unless-stopped
+    depends_on: [db]
+    ports: ["9000:9000"]
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: "{{ sonar_admin_password }}"
+    volumes: [data:/opt/sonarqube/data, extensions:/opt/sonarqube/extensions]
+volumes: { db: , data: , extensions: }

@@ -1,0 +1,2 @@
+- { name: Kubernetes server, hosts: k3s_server, become: true, roles: [k3s_server] }
+- { name: Kubernetes worker, hosts: k3s_worker, become: true, roles: [k3s_worker] }

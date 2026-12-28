@@ -1,0 +1,70 @@
+- name: Create folders
+  ansible.builtin.file: { path: "/opt/monitoring/{{ item }}", state: directory, mode: "0755" }
+  loop: [prometheus, grafana/provisioning/datasources, grafana/provisioning/dashboards, grafana/dashboards]
+
+- name: Get the read-only Kubernetes login made for Prometheus
+  ansible.builtin.command: k3s kubectl -n monitoring get secret prometheus-token -o json
+  delegate_to: k3s-server
+  register: k8s_secret
+  changed_when: false
+  no_log: true
+
+- name: Write the Kubernetes login
+  ansible.builtin.copy:
+    dest: "/opt/monitoring/prometheus/{{ item.file }}"
+    content: "{{ (k8s_secret.stdout | from_json).data[item.key] | b64decode }}"
+    owner: "65534" # the user Prometheus runs as
+    mode: "0400"
+  loop: [{ file: k8s-token, key: token }, { file: k8s-ca.crt, key: ca.crt }]
+  no_log: true
+  register: login
+
+- name: Write the Prometheus settings
+  ansible.builtin.template: { src: prometheus.yml.j2, dest: /opt/monitoring/prometheus/prometheus.yml, mode: "0644" }
+  register: prom
+
+- name: Write the alert rules
+  ansible.builtin.copy: { src: alerts.yml, dest: /opt/monitoring/prometheus/alerts.yml, mode: "0644" }
+  register: alerts
+
+- name: Connect Grafana to Prometheus
+  ansible.builtin.copy:
+    dest: /opt/monitoring/grafana/provisioning/datasources/prometheus.yml
+    mode: "0644"
+    content: |
+      apiVersion: 1
+      datasources:
+        - { name: Prometheus, uid: prometheus, type: prometheus, url: "http://prometheus:9090", isDefault: true }
+
+- name: Load dashboards from files
+  ansible.builtin.copy:
+    dest: /opt/monitoring/grafana/provisioning/dashboards/files.yml
+    mode: "0644"
+    content: |
+      apiVersion: 1
+      providers:
+        - { name: streamflix, type: file, options: { path: /etc/grafana/dashboards } }
+
+- name: Copy the dashboards
+  ansible.builtin.copy: { src: dashboards/, dest: /opt/monitoring/grafana/dashboards/, mode: "0644" }
+
+- name: Write the Compose file
+  ansible.builtin.template: { src: compose.yml.j2, dest: /opt/monitoring/compose.yml, mode: "0600" }
+  no_log: true
+
+- name: Start the monitoring stack
+  ansible.builtin.command: docker compose -f /opt/monitoring/compose.yml up -d
+  register: up
+  changed_when: "'Started' in up.stderr"
+
+- name: Reload Prometheus after a settings change
+  ansible.builtin.command: docker compose -f /opt/monitoring/compose.yml restart prometheus
+  when: prom.changed or alerts.changed or login.changed
+
+- name: Wait until Prometheus and Grafana answer
+  ansible.builtin.uri: { url: "{{ item }}" }
+  loop: ["http://localhost:9090/-/ready", "http://localhost:3000/api/health"]
+  register: web
+  until: web.status == 200
+  retries: 20
+  delay: 5
