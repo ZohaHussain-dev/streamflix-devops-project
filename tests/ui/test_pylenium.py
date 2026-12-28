@@ -25,16 +25,17 @@ def make_py():
 def test_pylenium_add_to_list(base_url, new_user, shots_dir):
     py = make_py()
     try:
-        py.visit(base_url)
+        py.visit(base_url + "/signin")
         py.get("[data-testid=login-username]").type(new_user[0])
         py.get("[data-testid=login-password]").type(new_user[1])
         py.get("[data-testid=login-btn]").click()
         assert py.get("[data-testid=welcome]").should().have_text(new_user[0])
 
         py.find("[data-testid=movie-card]").first().click()
-        py.get("[data-testid=add-to-list-btn]").click()
-        assert py.get("[data-testid=add-to-list-btn]").should().contain_text("Remove")
-        py.get("[data-testid=modal-close]").click()
+        # Wait for the movie page: the home page has an "Add to My List" button too
+        py.get("[data-testid=title-heading]").should().be_visible()
+        py.get(".title-page [data-testid=add-to-list-btn]").click()
+        assert py.get(".title-page [data-testid=add-to-list-btn]").should().contain_text("Remove")
 
         py.get("[data-testid=nav-mylist]").click()
         py.get("[data-testid=mylist] [data-testid=movie-card]").should().be_visible()

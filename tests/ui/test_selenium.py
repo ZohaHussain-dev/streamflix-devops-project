@@ -13,7 +13,7 @@ def test_selenium_login_and_browse(base_url, new_user, shots_dir):
     driver = webdriver.Chrome(options=chrome_options())
     try:
         wait = WebDriverWait(driver, 15)
-        driver.get(base_url)
+        driver.get(base_url + "/signin")
         driver.find_element(By.CSS_SELECTOR, "[data-testid=login-username]").send_keys(new_user[0])
         driver.find_element(By.CSS_SELECTOR, "[data-testid=login-password]").send_keys(new_user[1])
         driver.find_element(By.CSS_SELECTOR, "[data-testid=login-btn]").click()
