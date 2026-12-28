@@ -47,6 +47,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: reports, path: reports/ }
+      - name: Keep the tested images for the deploy job
+        if: github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+        run: docker save local/streamflix-backend:$IMAGE_TAG local/streamflix-frontend:$IMAGE_TAG | gzip > images.tgz
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+        with: { name: images, path: images.tgz, retention-days: 1 }
 
   minikube:
     name: Kubernetes test on Minikube
@@ -65,3 +71,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: minikube-demo, path: k8s-demo.txt }
+
+  deploy:
+    name: Push to ECR and deploy
+    needs: [code-scan, build-and-test, minikube]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # short-lived AWS login, no stored keys
+    env:
+      K3S_INSTANCE_ID: ${{ vars.K3S_INSTANCE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+          mask-aws-account-id: true
+      - uses: actions/download-artifact@v4
+        with: { name: images }
+      - name: Push the tested images
+        run: |
+          export REGISTRY="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.eu-north-1.amazonaws.com"
+          gunzip -c images.tgz | docker load
+          for i in backend frontend; do docker tag "local/streamflix-$i:$IMAGE_TAG" "$REGISTRY/streamflix-$i:$IMAGE_TAG"; done
+          scripts/ci/push.sh
+      - name: Deploy to Kubernetes
+        run: scripts/ci/deploy-ssm.sh
