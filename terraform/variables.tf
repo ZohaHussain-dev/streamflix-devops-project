@@ -1,0 +1,36 @@
+variable "region" {
+  type    = string
+  default = "ap-south-1"
+}
+
+variable "project" {
+  type    = string
+  default = "streamflix"
+}
+
+variable "admin_cidrs" {
+  description = "Your public IP(s) as x.x.x.x/32. Only these can reach SSH and the admin pages."
+  type        = list(string)
+  validation {
+    condition     = length(var.admin_cidrs) > 0 && !contains(var.admin_cidrs, "0.0.0.0/0")
+    error_message = "Give at least one address, and never 0.0.0.0/0."
+  }
+}
+
+variable "servers" {
+  description = "The 6 EC2 servers: size and disk (GB)"
+  type        = map(object({ type = string, disk = number }))
+  default = {
+    control    = { type = "t3.micro", disk = 10 }
+    jenkins    = { type = "t3.medium", disk = 30 }
+    sonarqube  = { type = "t3.medium", disk = 20 }
+    k3s-server = { type = "t3.medium", disk = 20 }
+    k3s-worker = { type = "t3.small", disk = 20 }
+    monitoring = { type = "t3.small", disk = 15 }
+  }
+}
+
+variable "github_repo" {
+  type    = string
+  default = "ZohaHussain-dev/streamflix-devops-project"
+}
