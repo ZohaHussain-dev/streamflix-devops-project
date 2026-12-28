@@ -9,6 +9,8 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+defaults:
+  run: { shell: bash } # also stops on errors inside pipes
 env:
   IMAGE_TAG: gha-${{ github.run_number }}
 
@@ -18,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - name: API tests
         run: scripts/ci/api-tests.sh
@@ -37,14 +39,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build images
         run: scripts/ci/build.sh
       - name: Trivy scan
         run: scripts/ci/trivy.sh
       - name: UI tests (Playwright, Selenium, Pylenium)
         run: scripts/ci/ui-tests.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: reports, path: reports/ }
 
@@ -53,15 +55,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - name: Start Minikube and build the images inside it
+      - uses: actions/checkout@v7
+      - name: Build the images and start Minikube
         run: |
-          minikube start --driver=docker
-          eval "$(minikube docker-env)"
           docker build -q -t local/streamflix-backend:latest backend
           docker build -q -t local/streamflix-frontend:latest frontend
+          minikube start --driver=docker
+          minikube image load local/streamflix-backend:latest local/streamflix-frontend:latest
       - name: Deploy, scale and self-heal
         run: scripts/k8s-demo.sh | tee k8s-demo.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: minikube-demo, path: k8s-demo.txt }

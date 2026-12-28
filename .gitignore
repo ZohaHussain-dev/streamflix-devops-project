@@ -21,3 +21,4 @@ terraform/**/terraform.tfvars
 .terraform/
 .terraform.lock.hcl.bak
 k8s/**/secret.env
+.scannerwork/

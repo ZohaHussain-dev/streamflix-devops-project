@@ -73,9 +73,9 @@ docker compose ps
 ### On Minikube
 ```bash
 minikube start
-eval $(minikube docker-env)
-docker build -t streamflix/streamflix-backend:latest backend
-docker build -t streamflix/streamflix-frontend:latest frontend
+docker build -t local/streamflix-backend:latest backend
+docker build -t local/streamflix-frontend:latest frontend
+minikube image load local/streamflix-backend:latest local/streamflix-frontend:latest
 cp k8s/overlays/minikube/secret.env.example k8s/overlays/minikube/secret.env   # change values
 kubectl apply -k k8s/overlays/minikube
 kubectl -n streamflix get pods
