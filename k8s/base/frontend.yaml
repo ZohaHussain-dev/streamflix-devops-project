@@ -11,20 +11,26 @@ spec:
       labels: { app: frontend }
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101 # nginx
       containers:
         - name: frontend
           image: streamflix-frontend # real name is set in the overlay
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           readinessProbe:
-            httpGet: { path: /healthz, port: 80 }
+            httpGet: { path: /healthz, port: 8080 }
             periodSeconds: 5
           livenessProbe:
-            httpGet: { path: /healthz, port: 80 }
+            httpGet: { path: /healthz, port: 8080 }
             periodSeconds: 10
           resources:
             requests: { cpu: 25m, memory: 32Mi }
             limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
 ---
 apiVersion: v1
 kind: Service
@@ -34,3 +40,4 @@ spec:
   selector: { app: frontend }
   ports:
     - port: 80
+      targetPort: 8080
