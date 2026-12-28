@@ -1,0 +1,43 @@
+- name: Kernel setting needed by SonarQube's search engine
+  ansible.posix.sysctl: { name: vm.max_map_count, value: "524288", sysctl_file: /etc/sysctl.d/99-sonarqube.conf }
+
+- name: Create the SonarQube folder
+  ansible.builtin.file: { path: /opt/sonarqube, state: directory, mode: "0750" }
+
+- name: Write the Compose file
+  ansible.builtin.template: { src: compose.yml.j2, dest: /opt/sonarqube/compose.yml, mode: "0600" }
+  no_log: true
+
+- name: Start SonarQube
+  ansible.builtin.command: docker compose -f /opt/sonarqube/compose.yml up -d
+  register: up
+  changed_when: "'Started' in up.stderr"
+
+- name: Wait until SonarQube is up
+  ansible.builtin.uri: { url: "http://localhost:9000/api/system/status" }
+  register: status
+  until: status.json is defined and status.json.status == 'UP'
+  retries: 40
+  delay: 6
+
+- name: Check whether our admin password is already set
+  ansible.builtin.uri:
+    url: http://localhost:9000/api/authentication/validate
+    user: admin
+    password: "{{ sonar_admin_password }}"
+    force_basic_auth: true
+  register: login
+  no_log: true
+
+- name: Replace the default admin password
+  ansible.builtin.uri:
+    url: http://localhost:9000/api/users/change_password
+    method: POST
+    user: admin
+    password: admin
+    force_basic_auth: true
+    body_format: form-urlencoded
+    body: { login: admin, previousPassword: admin, password: "{{ sonar_admin_password }}" }
+    status_code: 204
+  when: not login.json.valid
+  no_log: true

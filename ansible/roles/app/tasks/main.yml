@@ -1,0 +1,39 @@
+- name: Check for the AWS CLI
+  ansible.builtin.stat: { path: /usr/local/bin/aws }
+  register: awscli
+
+- name: Install the AWS CLI
+  when: not awscli.stat.exists
+  block:
+    - name: Download and unpack
+      ansible.builtin.unarchive: { src: "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip", dest: /opt, remote_src: true }
+    - name: Install
+      ansible.builtin.command: /opt/aws/install
+      args: { creates: /usr/local/bin/aws }
+
+- name: Find the AWS account
+  ansible.builtin.command: aws sts get-caller-identity --query Account --output text
+  register: account
+  changed_when: false
+
+- name: Choose the image name and version
+  ansible.builtin.set_fact:
+    registry: "{{ account.stdout }}.dkr.ecr.{{ aws_region }}.amazonaws.com"
+    image_tag: "{{ tag | default('manual-' ~ lookup('pipe', 'date +%Y%m%d%H%M%S')) }}"
+
+- name: Copy the app source
+  ansible.builtin.copy: { src: "{{ playbook_dir }}/../../{{ item }}", dest: /opt/streamflix/, mode: preserve }
+  loop: [backend, frontend]
+
+- name: Log Docker in to ECR
+  ansible.builtin.shell: set -o pipefail; aws ecr get-login-password --region {{ aws_region }} | docker login -u AWS --password-stdin {{ registry }}
+  args: { executable: /bin/bash }
+  changed_when: false
+
+- name: Build and push
+  ansible.builtin.shell: |
+    set -e
+    docker build -t {{ registry }}/streamflix-{{ item }}:{{ image_tag }} /opt/streamflix/{{ item }}
+    docker push {{ registry }}/streamflix-{{ item }}:{{ image_tag }}
+  loop: [backend, frontend]
+  changed_when: true

@@ -1,0 +1,23 @@
+// Sample catalogue of made-up titles (title, genre, year, rating, minutes, description)
+module.exports = [
+  ['Iron Horizon', 'Action', 2021, 8.4, 128, 'A retired pilot takes one last mission across a storm-wrecked coastline.'],
+  ['Neon Runners', 'Action', 2019, 7.6, 112, 'Couriers race through a glowing city to deliver a package nobody should open.'],
+  ['Last Signal', 'Action', 2023, 7.9, 117, 'A radio operator hears a call for help from a ship that sank years ago.'],
+  ['Steel Monsoon', 'Action', 2018, 7.2, 109, 'A rescue team fights the clock as a flood swallows a mountain town.'],
+  ['Orbit of Echoes', 'Sci-Fi', 2022, 8.7, 141, 'Astronauts discover their station is receiving messages from their future selves.'],
+  ['The Quiet Machine', 'Sci-Fi', 2020, 8.1, 124, 'An engineer builds a robot that refuses to say a single word.'],
+  ['Glasswater', 'Sci-Fi', 2017, 7.8, 133, 'Under a frozen ocean, a research crew finds a city made of glass.'],
+  ['Parallel Avenue', 'Sci-Fi', 2024, 8.3, 119, 'Every night at midnight, one street swaps places with its twin from another world.'],
+  ['Paper Lanterns', 'Drama', 2016, 8.9, 126, 'Three sisters reopen their late father\'s print shop and rediscover each other.'],
+  ['The Long Table', 'Drama', 2021, 8.2, 118, 'A family dinner that happens once a year, told across thirty years.'],
+  ['Saltwater Letters', 'Drama', 2019, 8.0, 131, 'A lighthouse keeper answers letters that wash up in bottles.'],
+  ['Winter Orchard', 'Drama', 2022, 7.7, 108, 'A young farmer must save her grandmother\'s orchard before spring.'],
+  ['Laugh Track', 'Comedy', 2020, 7.4, 98, 'A sitcom audience member accidentally becomes the star of the show.'],
+  ['Wrong Number Weekend', 'Comedy', 2023, 7.1, 94, 'A mistyped text sends two strangers on the same chaotic road trip.'],
+  ['The Office Plant', 'Comedy', 2018, 7.9, 92, 'Told entirely from the point of view of a very judgmental fern.'],
+  ['Hollow Pines', 'Thriller', 2021, 8.0, 115, 'A podcast host returns to her hometown to solve a twenty-year-old mystery.'],
+  ['Midnight Ferry', 'Thriller', 2017, 7.5, 104, 'Passengers on the last ferry realise one of them is not who they claim.'],
+  ['Cipher Room', 'Thriller', 2024, 8.2, 111, 'Five codebreakers are locked in a room with a puzzle that rewrites itself.'],
+  ['Sky Garden', 'Animation', 2022, 8.6, 96, 'A tiny robot gardener grows a forest on the roof of the world\'s tallest tower.'],
+  ['Pebble and the Comet', 'Animation', 2019, 8.1, 88, 'A curious stone hitches a ride on a passing comet.'],
+];

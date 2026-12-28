@@ -1,0 +1,34 @@
+jenkins:
+  systemMessage: "Streamflix CI/CD. Everything here is configured by Ansible."
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users: [{ id: admin, password: "{{ jenkins_admin_password }}" }]
+  authorizationStrategy:
+    loggedInUsersCanDoAnything: { allowAnonymousRead: false }
+  globalNodeProperties:
+    - envVars:
+        env:
+          - { key: REGISTRY, value: "{{ account.stdout }}.dkr.ecr.{{ aws_region }}.amazonaws.com" }
+          - { key: AWS_REGION, value: "{{ aws_region }}" }
+          - { key: SONAR_HOST_URL, value: "http://{{ hostvars['sonarqube'].private_ip_address }}:9000" }
+unclassified:
+  location: { url: "http://{{ public_ip_address }}:8080/" }
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string: { scope: GLOBAL, id: sonar-token, secret: "{{ sonar_token }}" }
+          - file:
+              scope: GLOBAL
+              id: kubeconfig
+              fileName: kubeconfig
+              secretBytes: "{{ lookup('template', 'kubeconfig.j2') | b64encode }}"
+jobs:
+  - script: |
+      multibranchPipelineJob('streamflix') {
+        branchSources { git { id('streamflix'); remote('https://github.com/ZohaHussain-dev/streamflix-devops-project.git'); includes('main dev') } }
+        triggers { periodicFolderTrigger { interval('2m') } }
+        orphanedItemStrategy { discardOldItems { numToKeep(5) } }
+      }

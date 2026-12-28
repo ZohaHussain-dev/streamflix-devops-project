@@ -1,0 +1,1 @@
+- { name: Prometheus and Grafana, hosts: monitoring, become: true, roles: [monitoring] }

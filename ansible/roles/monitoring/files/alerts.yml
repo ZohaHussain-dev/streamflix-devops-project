@@ -1,0 +1,23 @@
+groups:
+  - name: streamflix
+    rules:
+      - alert: AppDown
+        expr: probe_success{job="website"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "Streamflix website is down", description: "The site or its database has not answered for 1 minute." }
+      - alert: ServerDown
+        expr: up{job="servers"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Server {{ $labels.server }} is not answering" }
+      - alert: HighCPU
+        expr: 100 * (1 - avg by (server) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 85
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "High CPU on {{ $labels.server }}" }
+      - alert: ContainerNotReady
+        expr: kube_pod_container_status_ready{namespace="streamflix"} == 0
+        for: 3m
+        labels: { severity: warning }
+        annotations: { summary: "Container in {{ $labels.pod }} is not ready" }

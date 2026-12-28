@@ -1,0 +1,26 @@
+# Local images, website on NodePort 30080
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: streamflix
+resources: [../../base]
+images:
+  - { name: public.ecr.aws/docker/library/postgres, newName: docker.io/library/postgres }
+  - { name: streamflix-backend, newName: local/streamflix-backend, newTag: latest }
+  - { name: streamflix-frontend, newName: local/streamflix-frontend, newTag: latest }
+secretGenerator:
+  - name: streamflix-secret
+    envs: [secret.env]
+patches:
+  - target: { kind: Deployment, name: "backend|frontend" }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+  - target: { kind: Service, name: frontend }
+    patch: |-
+      - op: add
+        path: /spec/type
+        value: NodePort
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30080

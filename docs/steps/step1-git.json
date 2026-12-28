@@ -1,0 +1,53 @@
+{
+  "title": "Step 1 – Version control (Git & GitHub)",
+  "subtitle": "Streamflix DevOps semester project · repository: github.com/ZohaHussain-dev/streamflix-devops-project",
+  "sections": [
+    {
+      "heading": "What was done",
+      "blocks": [
+        { "bullets": [
+          "Reused the existing repository: it already had an Express backend, PostgreSQL schema and the branches `main`, `dev`, `feature/readme-update` and `feature/fix-structure`.",
+          "**PR #2** merged `feature/fix-structure` into `dev`: all files moved from a sub-folder to the repository root, so CI tools find them.",
+          "**PR #3** merged `feature/react-frontend` into `dev`: the frontend was rebuilt in **React (Vite)** with original Streamflix branding, generated placeholder posters and made-up movie titles.",
+          "Every pull request got a short **review comment** before merging (what was checked, test results, no secrets).",
+          "Added automated tests: 10 backend API tests (Jest + Supertest) and 5 UI tests (Playwright, Selenium, Pylenium). All pass.",
+          "`.gitignore` keeps secrets out of Git: `.env`, `*.pem`, kubeconfig, Terraform state and `secret.env` files."
+        ] }
+      ]
+    },
+    {
+      "heading": "Branching strategy",
+      "blocks": [
+        { "bullets": [
+          "`main`: stable code, only updated from `dev` through a pull request.",
+          "`dev`: integration branch where finished features are combined and tested.",
+          "`feature/*`: one branch per piece of work (for example `feature/react-frontend`). Merged into `dev` by pull request after review."
+        ] },
+        { "code": "feature/react-frontend ──PR #3──►  dev  ──PR (release)──►  main\nfeature/fix-structure  ──PR #2──►  dev" }
+      ]
+    },
+    {
+      "heading": "Commands used",
+      "blocks": [
+        { "code": "git checkout -b feature/react-frontend origin/dev\ngit add frontend backend tests\ngit commit -m \"Rebuild frontend in React, add backend API tests and UI tests\"\ngit push -u origin feature/react-frontend\n# then: open a pull request into dev, add a review comment, merge" }
+      ]
+    },
+    {
+      "heading": "Screenshots",
+      "blocks": [
+        { "image": "../../screenshots/step1-git/01-branches-and-history.png", "caption": "Figure 1 – Branches (main, dev, feature/*) and the merge history" },
+        { "image": "../../screenshots/step1-git/02-pull-requests-and-review.png", "caption": "Figure 2 – Pull requests #1–#3 and the review comment on PR #3" },
+        { "image": "../../screenshots/step1-git/03-tests-passing.png", "caption": "Figure 3 – Backend API tests (10/10) and UI tests (5/5) passing" },
+        { "image": "../../screenshots/tests/playwright-2-browse.png", "caption": "Figure 4 – The React app after login (browse movies by genre)" },
+        { "image": "../../screenshots/tests/playwright-4-mylist.png", "caption": "Figure 5 – My List after adding a movie (taken by the Playwright test)" }
+      ]
+    },
+    {
+      "heading": "How to explain it in the viva",
+      "blocks": [
+        { "p": "We use Git with three kinds of branches: feature branches for new work, `dev` for integration and `main` for stable releases. Nothing goes straight into `main`: every change is merged through a pull request with a review comment, so there is always a record of what changed and who checked it." },
+        { "p": "Secrets are never committed: `.gitignore` blocks `.env`, keys and Terraform state, and real passwords live in AWS SSM Parameter Store." }
+      ]
+    }
+  ]
+}

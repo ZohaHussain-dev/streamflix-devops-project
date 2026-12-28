@@ -1,0 +1,11 @@
+# Finds the servers by their Terraform tags, so no IP address is typed by hand
+plugin: amazon.aws.aws_ec2
+regions: [eu-north-1]
+filters:
+  tag:Project: streamflix
+  instance-state-name: running
+hostnames: [tag:Role]
+compose:
+  ansible_host: private_ip_address
+keyed_groups:
+  - { key: "tags.Role | replace('-', '_')", prefix: "", separator: "" }

@@ -1,0 +1,24 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=7d]
+    ports: ["9090:9090"]
+    volumes: [./prometheus:/etc/prometheus:ro, prometheus:/prometheus]
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    restart: unless-stopped
+    ports: ["9093:9093"]
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:13.0.16
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "{{ grafana_admin_password }}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/streamflix.json
+    volumes: [./grafana/provisioning:/etc/grafana/provisioning:ro, ./grafana/dashboards:/etc/grafana/dashboards:ro, grafana:/var/lib/grafana]
+volumes: { prometheus: , grafana: }

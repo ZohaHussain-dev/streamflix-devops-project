@@ -1,0 +1,20 @@
+- name: Build the images and push them to ECR (first deploy; the pipeline does this later)
+  hosts: jenkins
+  become: true
+  tags: [build]
+  roles: [app]
+
+- name: Deploy to Kubernetes
+  hosts: k3s_server
+  become: true
+  tasks:
+    - name: Copy the manifests and deploy script
+      ansible.builtin.copy: { src: "{{ playbook_dir }}/../../{{ item }}", dest: /opt/streamflix/, mode: preserve }
+      loop: [k8s, scripts]
+    - name: Deploy
+      ansible.builtin.command: bash /opt/streamflix/scripts/deploy.sh {{ hostvars['jenkins'].registry }} {{ hostvars['jenkins'].image_tag }}
+      environment: { KUBECTL: k3s kubectl }
+      register: deploy
+      changed_when: "'configured' in deploy.stdout or 'created' in deploy.stdout"
+    - name: Show the pods
+      ansible.builtin.debug: { var: deploy.stdout_lines }

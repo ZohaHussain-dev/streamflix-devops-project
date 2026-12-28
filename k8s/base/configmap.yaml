@@ -1,0 +1,10 @@
+# Non-secret settings. Passwords come from the Secret "streamflix-secret" (see overlays).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: streamflix-config
+data:
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: streamflixdb
+  DB_USER: streamflix
