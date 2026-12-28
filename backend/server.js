@@ -1,4 +1,12 @@
 // Entry point: prepare the database, then start the HTTP server.
-const { app, initDb, PORT } = require('./app');
+const { app, pool, initDb, PORT } = require('./app');
 
-initDb().then(() => app.listen(PORT, () => console.log(`Backend listening on ${PORT}`)));
+initDb().then(() => {
+  const server = app.listen(PORT, () => console.log(`Backend listening on ${PORT}`));
+
+  // Kubernetes sends SIGTERM when it stops a pod: finish open requests, then exit quickly
+  process.on('SIGTERM', () => {
+    server.close(() => pool.end().finally(() => process.exit(0)));
+    server.closeIdleConnections();
+  });
+});

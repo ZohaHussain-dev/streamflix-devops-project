@@ -1,26 +1,26 @@
 # Progress log
 
-Updated after every step, so work can resume if a session stops.
 "Tested" means the step was actually run and seen working.
 
-| # | Step | Status | Evidence |
-|---|---|---|---|
-| 1 | Git: branches, PRs with review, README, React app, tests | **Done and tested.** PR #2 and #3 merged into `dev`. 10/10 API tests and 5/5 UI tests pass. | `docs/word/Step 1 - Version control.docx`, `screenshots/step1-git/` |
-| 2 | Docker: Dockerfiles, compose, push to ECR | Files written. **Not tested yet**: the workspace can't download base images (network blocked). | – |
-| 3 | Kubernetes on Minikube: scaling, self-healing | Manifests written (Kustomize base and overlays). **Not tested yet**: needs network for Minikube. | – |
-| 4 | Terraform and Ansible on AWS (6 EC2) | Files written. **Not run**: waiting for network access to AWS and for plan and cost approval. | – |
-| 5 | Tests in pipeline (Playwright, Selenium, Pylenium) | Tests written and passing locally. Pipeline wiring is next. | `screenshots/tests/` |
-| 6 | CI/CD: Jenkinsfile and GitHub Actions | Not started | – |
-| 7 | Monitoring: Prometheus, Grafana, alert | Config written (Ansible role, dashboard, alert rules). **Not run.** | – |
-| 8 | Extras: ECS | `terraform/ecs.tf` written (off by default). GitLab and Bitbucket skipped at the user's request. | – |
+| # | Step | Status |
+|---|---|---|
+| 1 | Git: branches, pull requests, README | Done. Newer branches still have to be pushed. |
+| 2 | Docker | Done and tested on the Jenkins server: images build, all 3 tiers healthy, images pushed to ECR. |
+| 3 | Kubernetes | Done and tested on K3s (AWS): scaling 2 to 4, self-healing, data kept after a database restart. **Minikube test written, not run yet** (runs in GitHub Actions). |
+| 4 | Terraform + Ansible | Done and tested: 6 EC2 servers in eu-north-1, all configured by Ansible from the control server. |
+| 5 | Tests | Done: 10/10 API tests, 5/5 UI tests (3 Playwright, 1 Selenium, 1 Pylenium). |
+| 6 | CI/CD | Jenkins installed. Every script except push/deploy was run by hand on the Jenkins server and passed. **No full pipeline run yet**, Jenkins or GitHub Actions. GitHub Actions has no push/deploy stage yet. |
+| 7 | Monitoring | Done and tested: all targets up, AppDown alert fired during a real outage test. Grafana runs; its dashboard has not been checked by eye yet. |
+| 8 | Extras: ECS, GitLab, Bitbucket | Not started |
 
-## Waiting on the user
-- Network domains allowed in claude.ai → Settings → Capabilities (AWS, ECR Public, Docker Hub, HashiCorp, Kubernetes, Trivy, GitHub assets).
-- Public IP for `admin_cidrs`.
-- Confirm the AWS account ID, then approve the AWS plan and cost.
+## Decisions
+- Region eu-north-1: the account may run 16 vCPUs there, but only 5 in ap-south-1.
+- Images are stored in AWS ECR.
+- Trivy blocked the first backend image (critical issue in npm). Fixed by leaving npm out of the final image.
 
 ## Notes for resuming
-- Work clone: `/home/claude/streamflix-devops-project`. Untested config files are on the local branch `wip/devops-configs`.
-- Local test DB: PostgreSQL 16 in the workspace (`service postgresql start`), user/db `streamflix`.
-- Word reports: `node docs/tools/make_step_doc.js docs/steps/<step>.json "docs/word/<name>.docx"` (run with `NODE_PATH=$(npm root -g)`).
-- Registry: AWS ECR (the user chose it over Docker Hub). Base images come from `public.ecr.aws/docker/library/*`.
+- Branches are stacked: docker > kubernetes > terraform > ansible > ci-cd.
+- `terraform/terraform.tfstate` exists only on the computer that ran Terraform. It is needed for `terraform destroy`; do not lose it, do not commit it.
+- Run playbooks: `CONTROL_IP=... SSH_KEY=... scripts/run-ansible.sh base k3s sonarqube app jenkins monitoring`.
+- Save credits: `scripts/servers.sh stop` and `start`. Public addresses change after a restart.
+- Delete everything: `cd terraform && terraform destroy`.
